@@ -1,5 +1,6 @@
 // every handler returns anchor's Result, whose Error is large
 #![allow(clippy::result_large_err)]
+#![allow(deprecated)]
 
 pub mod context;
 pub mod seed;
@@ -45,11 +46,15 @@ pub fn get_base_address_for_idle_vault() -> Pubkey {
 pub mod vault {
     use super::*;
 
+    /// Deprecated on-chain; this interface stub still returns `Ok(())` for backwards compatibility.
+    #[deprecated(note = "Instruction is deprecated on-chain")]
     #[allow(unused_variables)]
     pub fn initialize(ctx: Context<Initialize>) -> Result<()> {
         Ok(())
     }
 
+    /// Deprecated on-chain; this interface stub still returns `Ok(())` for backwards compatibility.
+    #[deprecated(note = "Instruction is deprecated on-chain")]
     #[allow(unused_variables)]
     pub fn initialize_idle_vault(ctx: Context<InitializeIdleVault>) -> Result<()> {
         Ok(())
@@ -73,6 +78,8 @@ pub mod vault {
         Ok(())
     }
 
+    /// Deprecated on-chain; this interface stub still returns `Ok(())` for backwards compatibility.
+    #[deprecated(note = "Instruction is deprecated on-chain")]
     #[allow(unused_variables)]
     pub fn withdraw_directly_from_strategy<'info>(
         ctx: Context<'_, '_, '_, 'info, WithdrawDirectlyFromStrategy<'info>>,
@@ -97,6 +104,8 @@ pub mod vault {
         Ok(())
     }
 
+    /// Deprecated on-chain; this interface stub still returns `Ok(())` for backwards compatibility.
+    #[deprecated(note = "Instruction is deprecated on-chain")]
     #[allow(unused_variables)]
     pub fn deposit_strategy<'info>(
         ctx: Context<'_, '_, '_, 'info, RebalanceStrategy<'info>>,
@@ -105,6 +114,8 @@ pub mod vault {
         Ok(())
     }
 
+    /// Deprecated on-chain; this interface stub still returns `Ok(())` for backwards compatibility.
+    #[deprecated(note = "Instruction is deprecated on-chain")]
     #[allow(unused_variables)]
     pub fn withdraw_strategy<'info>(
         ctx: Context<'_, '_, '_, 'info, RebalanceStrategy<'info>>,
@@ -190,6 +201,9 @@ pub enum VaultError {
 
     #[msg("Vault is already migrated")]
     VaultAlreadyMigrated,
+
+    #[msg("Instruction is deprecated")]
+    Deprecated,
 }
 
 #[event]
