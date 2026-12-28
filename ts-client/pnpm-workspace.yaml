@@ -6,6 +6,9 @@ overrides:
   # rpc-websockets 9.3.9 needs uuid 14, which is ESM only and jest can't require it. 9.3.10
   # drops uuid but is deprecated
   "rpc-websockets@9": 9.3.8
+  # GHSA-37g9-w4hg-h9qr
+  "ws@7": 7.5.14
+  "ws@8": 8.23.0
 
 allowBuilds:
   bigint-buffer: true
@@ -31,5 +34,6 @@ auditConfig:
     - GHSA-9j65-hcg3-gc64
     - GHSA-9qmh-m7c6-f92p
     - GHSA-v5mp-jgw5-2x6j
+    - GHSA-h895-cgqg-jf52
     # uuid 8 (fixed in 11): jayson only calls v4, the advisory is v3/v5/v6 with `buf`
     - GHSA-w5hq-g745-h8pq
