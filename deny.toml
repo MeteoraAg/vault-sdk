@@ -110,6 +110,9 @@ ignore = [
     { id = "RUSTSEC-2023-0065", reason = "tungstenite 0.17, only fixed in 0.20.1. rust-client only, pulled in by solana-pubsub-client 1.16. rust-client never opens a websocket subscription" },
     { id = "RUSTSEC-2026-0381", reason = "webpki-roots 0.22 and 0.25 bundle distrusted emSign roots, only fixed in 1.0. rust-client only, pulled in by solana-client 1.16's reqwest 0.11 and tungstenite 0.17" },
     { id = "RUSTSEC-2026-0403", reason = "zstd-safe 5 legacy frame decompression, only fixed in 7.4. rust-client only, solana-account-decoder 1.16 uses it on account data from the RPC URL the operator picks" },
+    { id = "RUSTSEC-2026-0542", reason = "humantime is unmaintained because it wraps chrono; no drop-in replacement is reachable through Solana 1.16" },
+    { id = "RUSTSEC-2026-0543", reason = "chrono is unmaintained; all versions are affected and Solana 1.16 still depends on it" },
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 3.2.1 is pinned by Solana 1.16; patched 5.1.0 is incompatible. Advisory affects the AVX-512 backend only, and CI builds on stable without that backend" },
 ]
 # If this is true, then cargo deny will use the git executable to fetch advisory database.
 # If this is false, then it uses a built-in git library.
