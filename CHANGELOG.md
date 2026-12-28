@@ -19,6 +19,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+## @meteora-ag/vault-sdk[2.5.0]
+
+### Changed
+
+- Sync IDL with vault program: adds `Deprecated` error (6025)
+- `withdraw` always uses the vault reserve path; strategy withdrawal endpoints are deprecated
+- Rust `VaultError` includes `Deprecated` (6025); deprecated instruction stubs are marked `#[deprecated]` but still return `Ok(())`; `rust-client` only calls active endpoints (`deposit`, `withdraw`, `get_unlocked_amount`)
+
+### Deprecated
+
+- `createPermissionlessVaultInstruction` still builds the transaction, but the program rejects `initialize` with `Deprecated` (6025)
+
+### Removed
+
+- `migrateVault` and `VaultMigrated` from the IDL, the program no longer has them
+
 ## @meteora-ag/vault-sdk[2.4.0]
 
 ### Added

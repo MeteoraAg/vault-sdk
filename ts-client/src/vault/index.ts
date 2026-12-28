@@ -35,7 +35,6 @@ import { StrategyState } from './strategy';
 import { IDL, Vault as VaultIdl } from './idl';
 import { IDL as AffiliateIDL, AffiliateVault as AffiliateVaultIdl } from './affiliate-idl';
 import { calculateWithdrawableAmount } from './helper';
-import VaultHandler from './strategy/vault';
 
 type VaultDetails = {
   vaultMint: Mint;
@@ -176,14 +175,6 @@ const getVaultStateByPda = async (vaultPda: PublicKey, program: VaultProgram): P
   };
 };
 
-const getVaultLiquidity = async (connection: Connection, tokenVaultPda: PublicKey): Promise<string | null> => {
-  const vaultLiquidityResponse = await connection.getAccountInfo(tokenVaultPda);
-  if (!vaultLiquidityResponse) return null;
-
-  const vaultLiquiditySerialize = deserializeAccount(vaultLiquidityResponse.data);
-  return vaultLiquiditySerialize?.amount.toString() || null;
-};
-
 export default class VaultImpl implements VaultImplementation {
   private connection: Connection;
   private cluster: Cluster = 'mainnet-beta';
@@ -229,6 +220,9 @@ export default class VaultImpl implements VaultImplementation {
     this.vaultState = vaultDetails.vaultState;
   }
 
+  /**
+   * @deprecated Fails with `Deprecated` (6025) from the vault program, which rejects `initialize`.
+   */
   public static async createPermissionlessVaultInstruction(
     connection: Connection,
     payer: PublicKey,
@@ -626,32 +620,8 @@ export default class VaultImpl implements VaultImplementation {
     ).filter(Boolean);
   }
 
-  private async getStrategyWithHighestLiquidity(strategy?: PublicKey) {
-    // Reserved for testing
-    if (strategy) {
-      const strategyState = (await this.program.account.strategy.fetchNullable(strategy)) as unknown as StrategyState;
-      return { publicKey: strategy, strategyState };
-    }
-
-    const vaultStrategiesStatePromise = this.vaultState.strategies
-      .filter((address) => address.toString() !== VAULT_STRATEGY_ADDRESS)
-      .map(async (strat) => {
-        const strategyState = (await this.program.account.strategy.fetch(strat)) as unknown as StrategyState;
-        return { publicKey: strat, strategyState };
-      });
-    const vaultStrategiesState = await Promise.allSettled(vaultStrategiesStatePromise);
-    const settledVaultStrategiesState = vaultStrategiesState
-      .map((item) => (item.status === 'fulfilled' ? item.value : undefined))
-      .filter(Boolean);
-
-    const highestLiquidity = settledVaultStrategiesState.sort((a, b) =>
-      b.strategyState.currentLiquidity.sub(a.strategyState.currentLiquidity).toNumber(),
-    )[0];
-    return highestLiquidity;
-  }
-
   public async withdraw(owner: PublicKey, baseTokenAmount: BN): Promise<Transaction> {
-    const lpSupply = await this.getVaultSupply();
+    await this.refreshVaultState();
 
     let preInstructions: TransactionInstruction[] = [];
     let userToken: PublicKey | undefined;
@@ -694,68 +664,14 @@ export default class VaultImpl implements VaultImplementation {
       userLpToken = userLpTokenATA;
     }
 
-    const unlockedAmount = await this.getWithdrawableAmount();
-    const amountToWithdraw = baseTokenAmount.mul(unlockedAmount).div(lpSupply);
-    const vaultLiquidity = new BN((await getVaultLiquidity(this.connection, this.tokenVaultPda)) || 0);
-
-    if (
-      amountToWithdraw.lt(vaultLiquidity) // If withdraw amount lesser than vault reserve
-    ) {
-      return this.withdrawFromVaultReserve(
-        owner,
-        baseTokenAmount,
-        userToken,
-        userLpToken,
-        preInstructions,
-        withdrawOpt,
-      );
-    }
-
-    // Get strategy with highest liquidity
-    // opt.strategy reserved for testing
-    const selectedStrategy = await this.getStrategyWithHighestLiquidity();
-
-    const currentLiquidity = new BN(selectedStrategy.strategyState.currentLiquidity);
-    const availableAmount = currentLiquidity.add(vaultLiquidity);
-
-    if (amountToWithdraw.gt(availableAmount)) {
-      throw new Error('Selected strategy does not have enough liquidity.');
-    }
-
-    const strategyHandler = new VaultHandler();
-
-    // Unwrap SOL
-    const postInstruction: Array<TransactionInstruction> = [];
-    if (this.tokenMint.address.equals(NATIVE_MINT)) {
-      const closeWrappedSOLIx = await unwrapSOLInstruction(owner);
-      if (closeWrappedSOLIx) {
-        postInstruction.push(closeWrappedSOLIx);
-      }
-    }
-
-    const withdrawFromStrategyTx = await strategyHandler.withdraw(
+    return this.withdrawFromVaultReserve(
       owner,
-      this.program,
-      {
-        pubkey: selectedStrategy.publicKey,
-        state: selectedStrategy.strategyState,
-      },
-      this.vaultPda,
-      this.tokenVaultPda,
-      this.vaultState,
+      baseTokenAmount,
       userToken,
       userLpToken,
-      baseTokenAmount,
       preInstructions,
-      postInstruction,
       withdrawOpt,
     );
-
-    const tx = new Transaction({ feePayer: owner, ...(await this.connection.getLatestBlockhash()) }).add(
-      withdrawFromStrategyTx,
-    );
-
-    return tx;
   }
 
   // Reserved code to withdraw from Vault Reserves directly.

@@ -755,22 +755,6 @@ export type Vault = {
         },
       ];
     },
-    {
-      name: 'migrateVault';
-      accounts: [
-        {
-          name: 'vault';
-          isMut: true;
-          isSigner: false;
-        },
-        {
-          name: 'lpMint';
-          isMut: false;
-          isSigner: false;
-        },
-      ];
-      args: [];
-    },
   ];
   accounts: [
     {
@@ -1114,26 +1098,6 @@ export type Vault = {
       ];
     },
     {
-      name: 'VaultMigrated';
-      fields: [
-        {
-          name: 'vault';
-          type: 'publicKey';
-          index: false;
-        },
-        {
-          name: 'version';
-          type: 'u8';
-          index: false;
-        },
-        {
-          name: 'totalLpSupply';
-          type: 'u64';
-          index: false;
-        },
-      ];
-    },
-    {
       name: 'TotalAmount';
       fields: [
         {
@@ -1269,6 +1233,11 @@ export type Vault = {
       code: 6024;
       name: 'VaultAlreadyMigrated';
       msg: 'Vault is already migrated';
+    },
+    {
+      code: 6025;
+      name: 'Deprecated';
+      msg: 'Instruction is deprecated';
     },
   ];
 };
@@ -2030,22 +1999,6 @@ export const IDL: Vault = {
         },
       ],
     },
-    {
-      name: 'migrateVault',
-      accounts: [
-        {
-          name: 'vault',
-          isMut: true,
-          isSigner: false,
-        },
-        {
-          name: 'lpMint',
-          isMut: false,
-          isSigner: false,
-        },
-      ],
-      args: [],
-    },
   ],
   accounts: [
     {
@@ -2389,26 +2342,6 @@ export const IDL: Vault = {
       ],
     },
     {
-      name: 'VaultMigrated',
-      fields: [
-        {
-          name: 'vault',
-          type: 'publicKey',
-          index: false,
-        },
-        {
-          name: 'version',
-          type: 'u8',
-          index: false,
-        },
-        {
-          name: 'totalLpSupply',
-          type: 'u64',
-          index: false,
-        },
-      ],
-    },
-    {
       name: 'TotalAmount',
       fields: [
         {
@@ -2544,6 +2477,11 @@ export const IDL: Vault = {
       code: 6024,
       name: 'VaultAlreadyMigrated',
       msg: 'Vault is already migrated',
+    },
+    {
+      code: 6025,
+      name: 'Deprecated',
+      msg: 'Instruction is deprecated',
     },
   ],
 };
